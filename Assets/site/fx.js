@@ -223,9 +223,10 @@
 
   function scene(box) {
     var kind = box.getAttribute('data-scene'), canvas = box.querySelector('canvas');
-    var r = { visible: false, enabled: true, mouse: null, sm: [0.6, 0.55], t0: performance.now(), ready: false, kind: kind };
+    var r = { visible: false, enabled: true, mouse: null, sm: [0.6, 0.55], t0: performance.now(), ready: false, kind: kind, ins: -1 };
     r.setEnabled = function (v) { r.enabled = v; };
     r.time = function () { return (performance.now() - r.t0) / 1000; };
+    r.currentIns = function (tt) { return r.ins >= 0 ? r.ins : (0.5 + 0.5 * Math.sin((tt !== undefined ? tt : r.time()) * 0.22 - 1.2)) * 9.42; };
     var gl = canvas && canvas.getContext('webgl', { antialias: false });
     if (!gl) { box.classList.add('no-gl'); return r; }
     pointer(box, r);
@@ -239,7 +240,7 @@
     if (kind === 'arm') need.push(getJSON(base + 'Assets/site/data/arm-paths.json'));
     Promise.all(need).then(function (res) {
       var pr = program(gl, res[0]); if (!pr) { box.classList.add('no-gl'); return; }
-      ['uRes', 'uT', 'uM', 'uFog', 'uShot', 'uShift', 'uRaw', 'uK', 'uJ[0]', 'uA[0]', 'uTex'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
+      ['uRes', 'uT', 'uM', 'uFog', 'uShot', 'uShift', 'uRaw', 'uIns', 'uK', 'uJ[0]', 'uA[0]', 'uTex'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
       if (kind === 'arm') {
         arm = { paths: res[1].paths, k: 0, cur: 0, f: 0, K: 18, H0: 0.9 };
         arm.base = document.createElement('canvas'); arm.base.width = arm.base.height = 1024;
@@ -263,6 +264,7 @@
       gl.viewport(0, 0, f.W, f.H);
       gl.uniform2f(u.uRes, f.W, f.H); gl.uniform1f(u.uT, t); gl.uniform2f(u.uM, r.sm[0], r.sm[1]); gl.uniform1f(u.uFog, 1);
       gl.uniform1f(u.uRaw, raw && explicit ? 1 : 0);
+      if (u.uIns) gl.uniform1f(u.uIns, r.ins);
       var narrow = f.w < 700;
       if (kind === 'arm') armFrame(gl, u, arm);
       else {
@@ -325,9 +327,14 @@
       layers.forEach(function (l, k) { l.classList.toggle('on', k === i); l.setAttribute('aria-hidden', k === i ? 'false' : 'true'); if (rs[k]) rs[k].setEnabled(k === i); });
       caps.forEach(function (c, k) { c.hidden = k !== i; });
       var nx = rs[(i + 1) % layers.length]; if (nx && nx.warm) nx.warm();
-      dots.forEach(function (d, k) { d.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      dots.forEach(function (d, k) {
+        var on = k === i;
+        d.setAttribute('aria-selected', on ? 'true' : 'false');
+        if (on) { d.classList.remove('run'); void d.offsetWidth; d.classList.add('run'); }
+        else d.classList.remove('run');
+      });
     }
-    function arm() { clearInterval(timer); if (!paused) timer = setInterval(function () { show(i + 1); }, 11000); }
+    function arm() { clearInterval(timer); root.classList.toggle('is-paused', paused); if (!paused) timer = setInterval(function () { show(i + 1); }, 11000); }
     dots.forEach(function (d) { d.addEventListener('click', function () { show(parseInt(d.getAttribute('data-go'), 10)); arm(); }); });
     if (pauseBtn) {
       pauseBtn.textContent = paused ? 'Play' : 'Pause';
@@ -347,13 +354,17 @@
     function show(n, fromHash) {
       var prev = i; i = Math.max(0, Math.min(slides.length - 1, n));
       slides.forEach(function (s, k) {
+        if (k === i || k === prev) s.style.visibility = 'visible';
         s.style.transform = 'translateX(' + ((k - i) * 100) + '%)';
         s.classList.toggle('on', k === i);
         s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
         if ('inert' in s) s.inert = k !== i;
         var r = rs(k); if (r) r.setEnabled(k === i || k === prev);
       });
-      setTimeout(function () { var r = rs(prev); if (r && prev !== i) r.setEnabled(false); }, 900);
+      setTimeout(function () {
+        slides.forEach(function (s, k) { if (k !== i) s.style.visibility = 'hidden'; });
+        var r = rs(prev); if (r && prev !== i) r.setEnabled(false);
+      }, 820);
       dots.forEach(function (d, k) { d.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
       var s = slides[i];
       if (sheet && s.getAttribute('data-sheet')) sheet.textContent = 'Sheet ' + s.getAttribute('data-sheet');
@@ -383,41 +394,110 @@
     show(start, true);
   }
 
-  /* ---------- Research: impedance monitor (illustrative) ---------- */
+  /* ---------- Research: impedance-vs-depth profile + interactive depth scrub ---------- */
   function monitor(el) {
     var sceneBox = document.querySelector(el.getAttribute('data-sync'));
     var c = el.querySelector('canvas'), depth = el.querySelector('[data-depth]'), phase = el.querySelector('[data-phase]');
-    var buf = [[], [], [], []], last = 0, prev = 0;
+    var scrub = document.querySelector('[data-depth-scrub]'), autoBtn = document.querySelector('[data-depth-auto]'), hudDepth = document.querySelector('[data-plate-depth]');
+    var last = 0, prev = 0;
     var r = { visible: false, enabled: true, setEnabled: function () {} };
-    r.frame = function (t) {
-      if (t - last < 50) return; last = t;
-      var sr = sceneBox && sceneBox._fx; var tt = sr ? sr.time() : t / 1000;
-      var ins = (0.5 + 0.5 * Math.sin(tt * 0.22 - 1.2)) * 9.4, deg = ins * 180 / Math.PI;
-      for (var k = 0; k < 4; k++) {
-        var th = 30 + k * 80, v = null;
-        if (deg > th) { var prox = 0.5 + 0.5 * Math.sin(deg * 0.031 + k * 1.7); v = 3.0 + 0.35 * k + 1.6 * Math.pow(prox, 3) + 0.12 * Math.sin(tt * 9 + k) + (Math.random() - 0.5) * 0.12; }
-        buf[k].push(v); if (buf[k].length > 240) buf[k].shift();
-      }
-      if (depth) depth.textContent = Math.round(deg) + '°';
-      if (phase) phase.textContent = deg > prev + 0.3 ? 'Advancing' : (deg < prev - 0.3 ? 'Retracting' : 'Holding');
+    if (scrub) {
+      scrub.addEventListener('input', function () {
+        var sr = sceneBox && sceneBox._fx;
+        var degVal = parseFloat(scrub.value) || 0;
+        if (sr) { sr.ins = degVal * Math.PI / 180; if (!sr.enabled) { sr.enabled = true; sr.frame(); } }
+        if (autoBtn) autoBtn.setAttribute('aria-pressed', 'false');
+      });
+    }
+    if (autoBtn) {
+      autoBtn.addEventListener('click', function () {
+        var sr = sceneBox && sceneBox._fx;
+        if (sr) sr.ins = -1;
+        autoBtn.setAttribute('aria-pressed', 'true');
+      });
+    }
+    function zAt(insRad, k) {
+      var sPair = 0.24 + k * 0.72, phiPair = insRad - sPair;
+      if (phiPair <= 0) return null;
+      var prox = Math.abs(Math.sin(phiPair * 1.15 - 0.35));
+      var ripple = 0.05 * Math.sin(phiPair * 6.5 + k * 1.9);
+      return 3.05 + 0.22 * k + 1.65 * Math.pow(prox, 2.2) + ripple;
+    }
+    function syncReadouts(tt) {
+      var sr = sceneBox && sceneBox._fx;
+      var ins = sr && sr.currentIns ? sr.currentIns(tt) : (0.5 + 0.5 * Math.sin(tt * 0.22 - 1.2)) * 9.42;
+      var deg = Math.min(540, Math.max(0, ins * 180 / Math.PI));
+      var manual = sr && sr.ins >= 0;
+      var dRound = Math.round(deg);
+      if (depth) depth.textContent = dRound + '°';
+      if (hudDepth) hudDepth.textContent = dRound + '°';
+      if (scrub && !manual) scrub.value = String(dRound);
+      if (phase) phase.textContent = manual ? 'Manual scrub' : (deg > prev + 0.2 ? 'Advancing' : (deg < prev - 0.2 ? 'Retracting' : 'Holding'));
       prev = deg;
+      return { ins: ins, deg: deg };
+    }
+    r.frame = function (t) {
+      if (t - last < 45) return; last = t;
+      var sr = sceneBox && sceneBox._fx; var tt = sr ? sr.time() : t / 1000;
+      var st = syncReadouts(tt);
       var f = fit(c, DPR()); if (!f) return;
       var g = c.getContext('2d'), dpr = f.W / f.w; g.clearRect(0, 0, f.W, f.H);
-      var pad = 12 * dpr, lane = (f.H - pad * 2) / 4, names = ['E1–E2', 'E3–E4', 'E5–E6', 'E7–E8'];
+      var pad = 14 * dpr, axisH = 18 * dpr, lane = (f.H - pad * 2 - axisH) / 4;
+      var x0 = pad, xSpan = f.W - pad * 2;
+      var names = ['E1–E2 (apical tip)', 'E3–E4', 'E5–E6', 'E7–E8 (basal)'];
       g.font = (10 * dpr) + 'px "IBM Plex Mono", monospace';
+
+      /* Angular depth grid lines (0, 180, 360, 540 deg) */
+      [0, 180, 360, 540].forEach(function (dg) {
+        var gx = x0 + xSpan * (dg / 540);
+        g.strokeStyle = '#1E1D1B'; g.lineWidth = dpr;
+        g.beginPath(); g.moveTo(gx, pad); g.lineTo(gx, f.H - pad - axisH); g.stroke();
+        g.fillStyle = '#6E6B66';
+        var lbl = dg + '°';
+        var lx = dg === 0 ? gx : (dg === 540 ? gx - g.measureText(lbl).width : gx - g.measureText(lbl).width / 2);
+        g.fillText(lbl, lx, f.H - pad - 3 * dpr);
+      });
+
+      /* Current insertion depth cursor line */
+      var cx = x0 + xSpan * (st.deg / 540);
+      g.strokeStyle = 'rgba(232, 161, 58, 0.35)'; g.lineWidth = dpr;
+      g.beginPath(); g.moveTo(cx, pad); g.lineTo(cx, f.H - pad - axisH); g.stroke();
+
       for (var j = 0; j < 4; j++) {
-        var y0 = pad + j * lane, yb = y0 + lane - 6 * dpr, b = buf[j], nb = b.length, lastV = b[nb - 1];
-        g.strokeStyle = '#2A2927'; g.lineWidth = dpr; g.beginPath(); g.moveTo(pad, yb); g.lineTo(f.W - pad, yb); g.stroke();
-        g.fillStyle = '#A7A39A'; g.fillText(names[j], pad, y0 + 11 * dpr);
-        var txt = lastV == null ? 'not inserted' : lastV.toFixed(2) + ' kΩ';
-        g.fillStyle = lastV == null ? '#6E6B66' : '#E8E3D8'; g.fillText(txt, f.W - pad - g.measureText(txt).width, y0 + 11 * dpr);
-        g.strokeStyle = j === 0 ? '#E8A13A' : '#D8D3C8'; g.lineWidth = 1.4 * dpr; g.beginPath();
-        var pen = false;
-        for (var i2 = 0; i2 < nb; i2++) { var vv = b[i2], x = pad + (f.W - 2 * pad) * (i2 / 239); if (vv == null) { pen = false; continue; } var y = yb - ((vv - 2.6) / 3.2) * (lane - 22 * dpr); if (pen) g.lineTo(x, y); else { g.moveTo(x, y); pen = true; } }
+        var y0 = pad + j * lane, yb = y0 + lane - 5 * dpr;
+        g.strokeStyle = '#2A2927'; g.lineWidth = dpr; g.beginPath(); g.moveTo(x0, yb); g.lineTo(x0 + xSpan, yb); g.stroke();
+        g.fillStyle = '#A7A39A'; g.fillText(names[j], x0, y0 + 11 * dpr);
+        var curV = zAt(st.ins, j);
+        var txt = curV == null ? 'outside canal' : curV.toFixed(2) + ' kΩ';
+        g.fillStyle = curV == null ? '#6E6B66' : '#E8E3D8';
+        g.fillText(txt, x0 + xSpan - g.measureText(txt).width, y0 + 11 * dpr);
+
+        g.strokeStyle = j === 0 ? '#E8A13A' : '#D8D3C8'; g.lineWidth = 1.5 * dpr; g.beginPath();
+        var pen = false, lastPt = null;
+        var maxStep = Math.max(1, Math.round(st.deg / 2));
+        for (var s = 0; s <= maxStep; s++) {
+          var dSample = Math.min(st.deg, s * 2);
+          var vv = zAt(dSample * Math.PI / 180, j);
+          if (vv == null) { pen = false; continue; }
+          var px2 = x0 + xSpan * (dSample / 540);
+          var py2 = yb - ((vv - 2.8) / 2.6) * (lane - 20 * dpr);
+          py2 = Math.max(y0 + 15 * dpr, Math.min(yb - dpr, py2));
+          if (pen) g.lineTo(px2, py2); else { g.moveTo(px2, py2); pen = true; }
+          lastPt = [px2, py2];
+        }
         g.stroke();
+        if (lastPt && curV != null) {
+          g.fillStyle = j === 0 ? '#E8A13A' : '#E8E3D8';
+          g.beginPath(); g.arc(lastPt[0], lastPt[1], 2.4 * dpr, 0, Math.PI * 2); g.fill();
+        }
       }
     };
-    watch(el, r); live.push(r);
+    var hudLoop = { visible: true, enabled: true, setEnabled: function () {}, frame: function (t) {
+      if (r.visible || t - last < 60) return;
+      var sr = sceneBox && sceneBox._fx; if (!sr) return;
+      last = t; syncReadouts(sr.time());
+    } };
+    watch(el, r); live.push(r); live.push(hudLoop);
   }
 
   /* ---------- Mech: home-return accuracy drawing (static) ---------- */

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jaime López Ruiz</title>
-<meta name="description" content="Mechanical engineer working on robotics, mechatronics and nuclear materials. Final-year MEng at Imperial College London. About and contact.">
+<meta name="description" content="Mechanical engineer working on robotics, mechatronics and nuclear materials. Final-year MEng at Imperial College London. About and sheet index.">
 <meta name="theme-color" content="#0A0A0B">
 <meta property="og:title" content="Jaime López Ruiz">
-<meta property="og:description" content="Mechanical engineer working on robotics, mechatronics and nuclear materials. Final-year MEng at Imperial College London. About and contact.">
+<meta property="og:description" content="Mechanical engineer working on robotics, mechatronics and nuclear materials. Final-year MEng at Imperial College London. About and sheet index.">
 <link rel="stylesheet" href="Assets/site/fonts.css">
 <link rel="stylesheet" href="Assets/site/site.css">
 <script src="Assets/site/fx.js" defer></script>
@@ -16,19 +16,20 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="head-row">
+    <a class="brand" href="index.html"><span class="mono-mark">JLR</span><span class="brand-name">Jaime López Ruiz</span></a>
     <nav class="site-nav" aria-label="Site"><a href="index.html" aria-current="page">About</a><a href="projects/index.html">Projects</a><a href="research/index.html">Research</a><a href="experience.html">Experience</a></nav>
     <div class="head-tools">
-      <span class="sheet-no" data-sheet>Sheet 01 / About and contact</span>
+      <span class="sheet-no" data-sheet>Sheet 01 / About and register</span>
       <a class="head-cv" href="Assets/cv-jaime-lopez-ruiz.pdf">CV ↓</a>
     </div>
   </div>
   <div class="ruler" aria-hidden="true"><span class="on">1</span><span class="on">2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span class="on">11</span><span class="on">12</span></div>
 </header>
 <main id="main">
-<section class="hero" data-rotator aria-label="Work in rotation">
+<section class="hero" data-rotator aria-label="Featured work in rotation">
   <div class="stage">
     <div class="layer on">
-      <div class="fx scene" data-scene="cochlea" data-shots="0,2" data-shift="-0.32" data-base=""><canvas aria-hidden="true"></canvas><img class="poster" src="Assets/site/posters/cochlea.png" alt=""></div>
+      <div class="fx" data-fx="plain" style="position:absolute;inset:0"><canvas aria-hidden="true"></canvas><video class="src" data-src="Assets/site/media/hot-fire.mp4" muted loop playsinline preload="none"></video></div>
     </div>
     <div class="layer">
       <div class="fx" data-fx="plain" style="position:absolute;inset:0"><canvas aria-hidden="true"></canvas><video class="src" data-src="Assets/site/media/teleop.mp4" muted loop playsinline preload="none"></video></div>
@@ -37,43 +38,44 @@
       <div class="fx scene" data-scene="arm" data-base=""><canvas aria-hidden="true"></canvas><img class="poster" src="Assets/site/posters/arm.png" alt=""></div>
     </div>
     <div class="layer">
-      <div class="fx" data-fx="plain" style="position:absolute;inset:0"><canvas aria-hidden="true"></canvas><video class="src" data-src="Assets/site/media/hot-fire.mp4" muted loop playsinline preload="none"></video></div>
+      <div class="fx scene" data-scene="cochlea" data-shots="0,2" data-shift="-0.3" data-base=""><canvas aria-hidden="true"></canvas><img class="poster" src="Assets/site/posters/cochlea.png" alt=""></div>
     </div>
   </div>
   <div class="hero-copy">
     <p class="label" style="color:var(--bone);margin:0 0 14px">Mechanical engineer · robotics, mechatronics, nuclear</p>
     <h1 class="display">Jaime<br>López Ruiz</h1>
-    <p class="status">■ Final-year MEng at Imperial College London, available from July 2027</p>
+    <p class="status">■ Final-year MEng at Imperial College London · available from July 2027</p>
   </div>
   <div class="hero-card">
     <div class="now" aria-live="polite">
-      <p data-cap><span class="amber">Now showing</span>  The cochlea as a megastructure. The bright thread is an electrode array going in: my final-year project at the Hamlyn Centre. <a href="research/cochlear-implant-insertion.html">Research sheet →</a></p>
-      <p data-cap hidden><span class="amber">Now showing</span>  Markerless teleoperation. My arm on a webcam, the SO-101 following it. <a href="projects/teleoperation.html">Code sheet →</a></p>
-      <p data-cap hidden><span class="amber">Now showing</span>  Where, Not How. The SO-101 tracing held-out recorded paths with my own IK; the light ground is its reach. <a href="projects/where-not-how.html">Code sheet →</a></p>
-      <p data-cap hidden><span class="amber">Now showing</span>  The hot fire, 24 May 2025. Liquid bipropellant rocket; I led the feed system and structure. <a href="projects/rocket.html">Mech sheet →</a></p>
+      <p data-cap><span class="amber">01 / 04 · Rocket</span>  Hot-fire test, 24 May 2025. First student rocket in UK history to hot fire vertically; I led the 1 kN propellant feed system and body structure. <a href="projects/rocket.html">Mech sheet →</a></p>
+      <p data-cap hidden><span class="amber">02 / 04 · Teleop</span>  30 Hz markerless teleoperation for a 3D-printed 5-DOF SO-101 arm from one webcam: PoE velocity-level IK, SQPnP 3D hand tracking, and servo-lag tuning. <a href="projects/teleoperation.html">Code sheet →</a></p>
+      <p data-cap hidden><span class="amber">03 / 04 · Arm IK</span>  Where, Not How. Residual PPO on a scripted pusher in MuJoCo tracking unseen box trajectories from 38 webcam demonstrations (7/7 test pushes, 0.63 cm). <a href="projects/where-not-how.html">Code sheet →</a></p>
+      <p data-cap hidden><span class="amber">04 / 04 · Hamlyn WIP</span>  MEng thesis at Imperial’s Hamlyn Centre: closed-loop cochlear-implant insertion estimating depth and tip fold-over from electrode impedance. <a href="research/cochlear-implant-insertion.html">Research sheet →</a></p>
     </div>
-    <div class="hero-dots" role="tablist" aria-label="Choose what the hero shows">
-      <button type="button" role="tab" data-go="0" aria-label="Cochlear implant insertion"></button>
-      <button type="button" role="tab" data-go="1" aria-label="Markerless teleoperation"></button>
-      <button type="button" role="tab" data-go="2" aria-label="Where, Not How"></button>
-      <button type="button" role="tab" data-go="3" aria-label="Rocket hot fire"></button>
+    <div class="hero-dots" role="tablist" aria-label="Choose featured scene">
+      <button type="button" role="tab" data-go="0" aria-label="01 Rocket hot fire"><b>01</b>Rocket</button>
+      <button type="button" role="tab" data-go="1" aria-label="02 Webcam teleoperation"><b>02</b>Teleop</button>
+      <button type="button" role="tab" data-go="2" aria-label="03 Arm IK and RL"><b>03</b>Arm IK</button>
+      <button type="button" role="tab" data-go="3" aria-label="04 Cochlear insertion WIP"><b>04</b>Cochlea</button>
       <button type="button" class="pause" data-pause>Pause</button>
     </div>
     <div class="hero-actions">
-      <a class="btn" href="projects/index.html">All projects →</a>
+      <a class="btn" href="projects/index.html">Projects showcase →</a>
+      <a class="btn btn-ghost" href="#sheets">All sheets ↓</a>
     </div>
   </div>
-  <a class="scroll-cue" href="#about"><span>About and contact</span><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0v14M1 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  <a class="scroll-cue" href="#about"><span>About &amp; sheet index</span><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0v14M1 9l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
 </section>
 
-<section class="wrap" id="about" style="padding-top:72px;padding-bottom:64px" aria-labelledby="about-h">
+<section class="wrap" id="about" style="padding-top:68px;padding-bottom:56px" aria-labelledby="about-h">
   <h2 id="about-h" class="label" style="color:var(--bone);margin:0">About and contact</h2>
-  <div class="two" style="margin-top:28px">
-    <div style="font-size:19px;line-height:1.65">
-      <p style="margin:0 0 16px;color:var(--bone);font-size:23px;line-height:1.5">Mechanical engineer. I build precise hardware and the software that drives it.</p>
-      <p style="margin:0 0 16px">My work spans robotics and mechatronics, nuclear materials research and computational modelling. I am in the final year of an MEng at Imperial College London, doing my final-year project at the Hamlyn Centre for Robotics on autonomous cochlear implant insertion.</p>
-      <p style="margin:0 0 16px">Before that I spent a year at PerkinElmer designing a precision motor assembly for a spectroscopy instrument, characterised irradiated silicon carbide at Oxford, built a markerless teleoperation pipeline for a robot arm, and led the feed system of a liquid rocket that hot fired.</p>
-      <p style="margin:0" class="amber">Available from July 2027.</p>
+  <div class="two" style="margin-top:26px">
+    <div style="font-size:18.5px;line-height:1.65">
+      <p style="margin:0 0 16px;color:var(--bone);font-size:21.5px;line-height:1.5">Final-year MEng Mechanical Engineering student at Imperial College London, working on precision mechanisms, robot control, and experimental materials physics.</p>
+      <p style="margin:0 0 16px">For my master’s thesis at Imperial’s Hamlyn Centre for Robotics, I am developing closed-loop control for robotic cochlear-implant insertion, estimating insertion depth and tip fold-over from electrode impedance. Alongside my degree I co-lead software for Imperial’s founding Autonomous Underwater Vehicle team.</p>
+      <p style="margin:0 0 16px">Previously, I spent 12 months at PerkinElmer designing a 0.001°-resolution optical drive for a spectroscopy instrument, studied ion-irradiated silicon carbide by Raman spectroscopy at the University of Oxford (UKAEA FOSTER grant; first-author paper in preparation, TMS 2027 co-author), built a 30 Hz single-webcam teleoperation plugin for a 3D-printed 5-DOF robot arm, and led the feed system and structure of the first student rocket in the UK to hot fire vertically.</p>
+      <p style="margin:0" class="amber">Graduating June 2027 · available from July 2027.</p>
     </div>
     <div>
       <table class="tbl">
@@ -81,17 +83,39 @@
         <tr><td>Email</td><td><span style="user-select:all;color:var(--bone)">jaime@lopez-ruiz.com</span></td></tr>
         <tr><td>GitHub</td><td><a href="https://github.com/jaimelopezruiz">jaimelopezruiz ↗</a></td></tr>
         <tr><td>LinkedIn</td><td><a href="https://linkedin.com/in/jaimelopezruiz">jaimelopezruiz ↗</a></td></tr>
-        <tr><td>CV</td><td><a href="Assets/cv-jaime-lopez-ruiz.pdf">PDF ↓</a></td></tr>
+        <tr><td>CV</td><td><a href="Assets/cv-jaime-lopez-ruiz.pdf">Download PDF ↓</a></td></tr>
         <tr><th colspan="2" style="padding-top:24px">Languages</th></tr>
         <tr><td>Spanish</td><td>Native</td></tr>
         <tr><td>English</td><td>Native</td></tr>
         <tr><td>French</td><td>Fluent, DALF C1</td></tr>
         <tr><th colspan="2" style="padding-top:24px">Involvement</th></tr>
-        <tr><td>2024–25</td><td>Vice-President, Spanish Society, Imperial College: an 800+ member community; organised a fundraiser raising £2,500 for Valencia flood relief.</td></tr>
+        <tr><td>2024–25</td><td>Vice-President, Imperial College Spanish Society (800+ members); organised a fundraiser raising £2,500 for Valencia flood relief.</td></tr>
       </table>
     </div>
   </div>
-  <p class="label" style="margin-top:56px;padding-top:18px;border-top:1px solid var(--rule);text-transform:none;letter-spacing:0.02em;line-height:1.7">This site is hand-built. The scenes are ray-marched in WebGL and dithered in the shader; the arm’s motion comes from my own IK.</p>
+</section>
+
+<section class="register-sec" id="sheets" aria-labelledby="sheets-h">
+  <div class="wrap">
+    <div class="register-head">
+      <h2 id="sheets-h" class="label" style="color:var(--bone)">Drawing register · Portfolio index</h2>
+      <span class="register-sub">Sheets change format by discipline: ⌖ Mech drawing · $_ Code sheet · § Research sheet</span>
+    </div>
+    <ul class="work-list">
+      <li><a href="projects/precision-motor-assembly.html"><span class="w-num">02.2</span><span class="w-title">Precision motor assembly</span><span class="w-line">PerkinElmer placement · 0.001° friction-drive optical axis, home-return spread cut from 65″ to 6″</span><span class="w-kind">⌖ Mech</span><span class="w-year">2025–26</span></a></li>
+      <li><a href="research/irradiated-sic.html"><span class="w-num">03.2</span><span class="w-title">Irradiated SiC</span><span class="w-line">University of Oxford (UKAEA FOSTER) · Confocal Raman across 9 ion-damage conditions &amp; uncertainty pipeline (1st-author paper in prep)</span><span class="w-kind">§ Research</span><span class="w-year">2025</span></a></li>
+      <li><a href="projects/rocket.html"><span class="w-num">02.4</span><span class="w-title">Liquid bipropellant rocket</span><span class="w-line">Lead feed system &amp; structures on a 1 kN N₂O/ethanol rocket; first UK student vertical hot fire</span><span class="w-kind">⌖ Mech</span><span class="w-year">2024–25</span></a></li>
+      <li><a href="projects/teleoperation.html"><span class="w-num">02.1</span><span class="w-title">Markerless teleoperation</span><span class="w-line">30 Hz single-webcam LeRobot plugin for a 3D-printed 5-DOF SO-101 arm: PoE velocity IK, SQPnP 3D hand tracking &amp; servo-lag tuning</span><span class="w-kind">$_ Code</span><span class="w-year">2026</span></a></li>
+      <li><a href="projects/where-not-how.html"><span class="w-num">02.3</span><span class="w-title">Where, Not How</span><span class="w-line">Residual PPO + scripted pusher in MuJoCo tracking unseen object paths recorded from human demonstrations (7/7, 0.63 cm)</span><span class="w-kind">$_ Code</span><span class="w-year">2026</span></a></li>
+      <li><a href="research/cochlear-implant-insertion.html"><span class="w-num">03.1</span><span class="w-title">Cochlear implant insertion <span class="wip">WIP</span></span><span class="w-line">Hamlyn Centre MEng thesis · Estimating insertion depth and tip fold-over from electrode impedance for closed-loop insertion</span><span class="w-kind">§ Research</span><span class="w-year">2026–27</span></a></li>
+      <li><a href="projects/maze-buggy.html"><span class="w-num">02.5</span><span class="w-title">Maze-solving buggy</span><span class="w-line">Bare-metal C on PIC18 navigating a colour-coded maze and retracing its movement stack home</span><span class="w-kind">$_ Code</span><span class="w-year">2025</span></a></li>
+      <li><a href="projects/congestion-knee-detection.html"><span class="w-num">02.7</span><span class="w-title">Congestion-knee detection</span><span class="w-line">Visual50 internship · Comparing an exponentially weighted heuristic against Gaussian-process regression</span><span class="w-kind">$_ Code</span><span class="w-year">2024</span></a></li>
+      <li><a href="projects/li-ion-pde-solver.html"><span class="w-num">02.6</span><span class="w-title">Li-ion transport PDE solver</span><span class="w-line">1D electrolyte convection–diffusion solved with explicit FTCS and implicit Crank–Nicolson</span><span class="w-kind">$_ Code</span><span class="w-year">2024</span></a></li>
+      <li><a href="projects/air-powered-car.html"><span class="w-num">02.8</span><span class="w-title">Air-powered model car</span><span class="w-line">Drivetrain lead on a machined oscillating-piston compressed-air car (steel spur-gear sizing &amp; drawings)</span><span class="w-kind">⌖ Mech</span><span class="w-year">2023</span></a></li>
+      <li><a href="projects/beverage-chiller.html"><span class="w-num">02.9</span><span class="w-title">Beverage chiller</span><span class="w-line">Led team of four in a week-long design sprint on a portable bottle with swappable cooling cores and diaphragm pump</span><span class="w-kind">⌖ Mech</span><span class="w-year">2024</span></a></li>
+    </ul>
+    <p class="label" style="margin-top:40px;text-transform:none;letter-spacing:0.02em;line-height:1.7">Plain HTML, CSS and vanilla JS, with custom ray-marched WebGL shaders and trajectories generated by my own IK solver.</p>
+  </div>
 </section>
 
 </main>
@@ -103,7 +127,7 @@
     <a href="https://linkedin.com/in/jaimelopezruiz">LinkedIn</a>
     <a href="Assets/cv-jaime-lopez-ruiz.pdf">CV</a>
     <a href="privacy.html">Privacy</a>
-    <span class="push">© 2026 Jaime López Ruiz · EN / ES / FR</span>
+    <span class="push">© 2026 Jaime López Ruiz</span>
   </div>
 </footer>
 </body>

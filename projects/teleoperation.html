@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Markerless Teleoperation · Jaime López Ruiz</title>
-<meta name="description" content="Driving an SO-101 robot arm from a single webcam: pose estimation, a radial mapping and damped least-squares IK.">
+<meta name="description" content="30 Hz markerless teleoperation stack for a 3D-printed 5-DOF SO-101 arm from one calibrated webcam: PoE velocity-level DLS IK, SQPnP 3D hand tracking, pinch gripper and STS3215 servo tuning.">
 <meta name="theme-color" content="#0A0A0B">
 <meta property="og:title" content="Markerless Teleoperation · Jaime López Ruiz">
-<meta property="og:description" content="Driving an SO-101 robot arm from a single webcam: pose estimation, a radial mapping and damped least-squares IK.">
+<meta property="og:description" content="30 Hz markerless teleoperation stack for a 3D-printed 5-DOF SO-101 arm from one calibrated webcam: PoE velocity-level DLS IK, SQPnP 3D hand tracking, pinch gripper and STS3215 servo tuning.">
 <link rel="stylesheet" href="../Assets/site/fonts.css">
 <link rel="stylesheet" href="../Assets/site/site.css">
 <script src="../Assets/site/fx.js" defer></script>
@@ -16,6 +16,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="head-row">
+    <a class="brand" href="../index.html"><span class="mono-mark">JLR</span><span class="brand-name">Jaime López Ruiz</span></a>
     <nav class="site-nav" aria-label="Site"><a href="../index.html">About</a><a href="../projects/index.html" aria-current="page">Projects</a><a href="../research/index.html">Research</a><a href="../experience.html">Experience</a></nav>
     <div class="head-tools">
       <span class="sheet-no" data-sheet>Sheet 02.1 / Teleoperation</span>
@@ -28,44 +29,55 @@
 <div class="wrap sheet-top">
   <p class="label crumb"><a href="../projects/index.html#teleoperation">← Projects</a>   ·   <span class="kind-badge">$_ Code sheet</span>   ·   Personal project, Apr 2026 – ongoing</p>
   <h1 class="display sheet-title">Markerless<br>teleoperation</h1>
-  <p class="lede">An SO-101 arm driven from a single webcam. Pose estimation, a radial mapping from my arm to the robot's reach, and damped least-squares IK turn my movement into joint commands. No wearables, no markers.</p>
-  <div class="sheet-links"><a class="btn" href="https://github.com/jaimelopezruiz/so101-markerless-teleop">Code on GitHub ↗</a><a class="btn" href="https://github.com/jaimelopezruiz/so101-markerless-teleop/blob/master/DEVLOG.md">Read the devlog ↗</a></div><div class="facts"><div><div class="label">Robot</div><div class="v">SO-101, 5-DOF</div></div><div><div class="label">Sensing</div><div class="v">One webcam</div></div><div><div class="label">Status</div><div class="v"><span class="amber">Ongoing</span></div></div><div><div class="label">Language</div><div class="v">Python</div></div></div>
+  <p class="lede">A 30 Hz markerless teleoperation stack driving a physical 3D-printed 5-DOF SO-101 arm (plus gripper) from one calibrated webcam as a LeRobot plugin: threaded perception, clutched 3D hand tracking with SQPnP depth, Product-of-Exponentials velocity-level IK with null-space orientation, and logged servo-lag tuning.</p>
+  <div class="sheet-links"><a class="btn" href="https://github.com/jaimelopezruiz/so101-markerless-teleop">Code on GitHub ↗</a><a class="btn" href="https://github.com/jaimelopezruiz/so101-markerless-teleop/blob/master/DEVLOG.md">Read the devlog ↗</a></div>
+  <div class="facts"><div><div class="label">Hardware</div><div class="v">3D-printed SO-101, 5-DOF + gripper</div></div><div><div class="label">Control rate</div><div class="v">29.6 Hz (0% clamp ticks)</div></div><div><div class="label">3D hand depth</div><div class="v">SQPnP, 1.66 cm RMSE</div></div><div><div class="label">Plugin</div><div class="v">LeRobot 0.5.1 (Python)</div></div></div>
   <div style="margin-top:48px">
-  <section class="sec"><div class="sec-label"><b>01</b>Demo</div><div class="sec-body"><figure style="margin:0"><div class="fx" data-fx="plain"><canvas role="img" aria-label="Me moving my right arm while the SO-101 on the desk follows it"></canvas><video class="src" data-src="../Assets/site/media/teleop.mp4" muted loop playsinline preload="none" poster="../Assets/site/posters/teleop.jpg"></video></div>
-    <figcaption class="media-cap"><span class="label">My right arm on camera, the robot on the desk.</span></figcaption></figure></div></section><section class="sec"><div class="sec-label"><b>02</b>Pipeline</div><div class="sec-body"><div class="flow">
-    <div class="stage"><span class="h">1 · Capture</span><span class="d">Webcam frames on a background thread, so inference never blocks control.</span><span class="f">perception/perception_thread.py</span></div><span class="arr" aria-hidden="true">→</span>
-    <div class="stage"><span class="h">2 · Pose</span><span class="d">MediaPipe gives my shoulder and wrist in metric world coordinates.</span><span class="f">perception/pose_detector.py</span></div><span class="arr" aria-hidden="true">→</span>
-    <div class="stage"><span class="h">3 · Filter</span><span class="d">A one-euro filter: heavy smoothing when my hand is still, light when it moves.</span><span class="f">bridge/bridge.py</span></div>
-    <div class="stage"><span class="h">4 · Map</span><span class="d">Radial map: arm extension sets the reach radius, hand direction sets the angle.</span><span class="f">bridge/bridge.py</span></div><span class="arr" aria-hidden="true">→</span>
-    <div class="stage"><span class="h">5 · Solve</span><span class="d">Damped least-squares IK, with a null-space bias toward a natural posture.</span><span class="f">kinematics/ik.py</span></div><span class="arr" aria-hidden="true">→</span>
-    <div class="stage"><span class="h">6 · Drive</span><span class="d">Joint commands to the SO-101 through my LeRobot teleoperator class.</span><span class="f">lerobot_teleoperator_markerless/</span></div>
-  </div></div></section><section class="sec"><div class="sec-label"><b>03</b>How it evolved</div><div class="sec-body"><table class="tbl log">
-    <tr><td>2026-06-14</td><td>First working version on the real arm, with elbow tracking.</td></tr>
-    <tr><td>2026-07-27</td><td>MediaPipe moved into one PoseDetector shared by every client.</td></tr>
-    <tr><td>2026-08-09</td><td>Perception moved onto its own thread.</td></tr>
-    <tr><td>2026-08-16</td><td>LeRobot teleoperator class with a ready-pose gate, so the arm never lunges at handover.</td></tr>
-    <tr><td>2026-08-21</td><td>Piecewise-linear extension-to-radius map, for finer control where I actually work.</td></tr>
-    <tr><td>2026-08-30</td><td>Control period measured and logged.</td></tr>
-  </table></div></section><section class="sec"><div class="sec-label"><b>04</b>What I learned</div><div class="sec-body"><ol style="margin:0;padding-left:22px;display:grid;gap:12px;max-width:68ch">
-    <li>Determine joint signs in isolation. Teleop confounds too many errors at once to read a single sign off it.</li>
-    <li>Mapping hand position straight to tool position made deep folds impossible to command, so I switched to the radial map.</li>
-    <li>The arm jerked at startup for two separate reasons. A measured limp pose fixes the joint-space jerk, and a ready-pose gate fixes the task-space one.</li>
-  </ol></div></section><section class="sec"><div class="sec-label"><b>05</b>Tests</div><div class="sec-body"><table class="tbl">
-    <tr><td><code>test_fk</code></td><td>Forward kinematics against yourdfpy</td></tr>
-    <tr><td><code>test_jacobian</code></td><td>Jacobian against numerical differentiation</td></tr>
-    <tr><td><code>test_ik</code></td><td>Round-trip, singularity and convergence radius</td></tr>
-    <tr><td><code>test_bridge</code></td><td>Calibration and mapping, no hardware needed</td></tr>
-  </table></div></section><section class="sec"><div class="sec-label"><b>06</b>Next</div><div class="sec-body"><table class="tbl todo">
-    <tr><td>[ ]</td><td>Velocity-level IK at a fixed control rate</td></tr>
-    <tr><td>[ ]</td><td>Gripper channel</td></tr>
-    <tr><td>[ ]</td><td>Depth from stereo, the missing axis</td></tr>
-    <tr><td>[ ]</td><td>Policy training on recorded demonstrations</td></tr>
-  </table></div></section><section class="sec"><div class="sec-label"><b>07</b>Stack</div><div class="sec-body"><div class="stack"><span>Python</span><span>MediaPipe</span><span>OpenCV</span><span>NumPy</span><span>LeRobot</span></div>
-    <p class="label" style="margin-top:14px;line-height:1.7;text-transform:none;letter-spacing:0.02em">kinematics/core.py is a trimmed subset of the Modern Robotics code library (Weng, Hunt, Schultz, Todes). Hardware interface by LeRobot.</p></div></section>
+  <section class="sec"><div class="sec-label"><b>01</b>Demo</div><div class="sec-body"><figure style="margin:0"><div class="fx" data-fx="plain"><canvas role="img" aria-label="Moving my right arm on webcam while the physical SO-101 on the desk tracks it"></canvas><video class="src" data-src="../Assets/site/media/teleop.mp4" muted loop playsinline preload="none" poster="../Assets/site/posters/teleop.jpg"></video></div>
+    <figcaption class="media-cap"><span class="label">Footage shows the earlier planar arm-tracking build (<code>--source pose</code>). Updated video of the 30 Hz clutched 3D hand and pinch-gripper mode (<code>--source hand</code>) to be uploaded.</span></figcaption></figure></div></section>
+  <section class="sec"><div class="sec-label"><b>02</b>Pipeline</div><div class="sec-body"><div class="flow">
+    <div class="stage"><span class="h">1 · Capture</span><span class="d">Background camera thread publishes lock-free atomic snapshots so 15–25 Hz MediaPipe inference never stalls the 30 Hz control loop.</span><span class="f">perception/hand_perception_thread.py</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="stage"><span class="h">2 · 3D Pose &amp; Pinch</span><span class="d">Per-frame SQPnP matches 5 palm world landmarks to calibrated intrinsics (1.66 cm hold-out RMSE); tilt-invariant 2D/max ratio drives the pinch gripper.</span><span class="f">perception/hand_mapper.py</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="stage"><span class="h">3 · Filter &amp; Clutch</span><span class="d">Per-axis One Euro filters plus geodesic SO(3) SLERP smoothing; hold-to-move clutch latches relative 3D pose and freezes depth for 0.15 s on pinch edges.</span><span class="f">perception/hand_mapper.py</span></div>
+    <div class="stage"><span class="h">4 · Kinematics</span><span class="d">Extracts screw axes straight from the SO-101 URDF for Product-of-Exponentials forward kinematics and body/space Jacobians.</span><span class="f">urdf/parser.py, kinematics/core.py</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="stage"><span class="h">5 · Velocity IK</span><span class="d">One damped-least-squares step per tick: 3D position primary, palm pitch/roll secondary in the null space, with uniform velocity/accel scaling (0% hold ticks, 5.6–6.0× lower RMS jerk).</span><span class="f">kinematics/ik.py, bridge/bridge.py</span></div><span class="arr" aria-hidden="true">→</span>
+    <div class="stage"><span class="h">6 · Servo Drive</span><span class="d">Registered LeRobot teleoperator class (<code>lerobot-record</code> / <code>lerobot-replay</code> verified), running retuned pitch-joint P gains (<code>P=32</code>) and safety headroom on STS3215 servos.</span><span class="f">lerobot_teleoperator_markerless/</span></div>
+  </div>
+  <p style="margin-top:16px;color:var(--dim);font-size:14.5px">The original 2D shoulder-to-wrist radial mapper (<code>perception/pose_detector.py</code>) and iterative position IK remain selectable via <code>--source pose --control-law position</code>.</p></div></section>
+  <section class="sec"><div class="sec-label"><b>03</b>How it evolved</div><div class="sec-body"><table class="tbl log">
+    <tr><td>2026-06-14</td><td>First working build on the 3D-printed SO-101 arm using planar shoulder-to-wrist tracking and iterative position IK.</td></tr>
+    <tr><td>2026-08-09</td><td>Moved MediaPipe onto its own publisher thread with single-reference atomic snapshots.</td></tr>
+    <tr><td>2026-08-16</td><td>Packaged as a LeRobot teleoperator plugin with limp-pose calibration and a task-space ready-pose gate; verified 30 fps dataset capture and replay (<code>JaimeLR/markerless_c6</code>).</td></tr>
+    <tr><td>2026-08-21</td><td>Switched radial extension mapping to a two-segment piecewise-linear curve so park and fine workspace regions both stay reachable.</td></tr>
+    <tr><td>2026-12-07</td><td>Added continuous velocity-level DLS IK (<code>RobotArm.velocity_step</code>) with uniform scalar speed and acceleration caps, eliminating hold ticks and cutting simulated RMS jerk 5.6 to 6.0×.</td></tr>
+    <tr><td>2026-12-11</td><td>Built a logged STS3215 servo-lag test harness; retuned pitch-joint P gains (16 → 32) and relative-target headroom (10° → 20°), eliminating 16.9% silent command clamping (0%) and cutting lift/elbow lag from 195/185 ms to 105/100 ms at 29.6 Hz.</td></tr>
+    <tr><td>2026-12-11</td><td>Added clutched 3D hand teleoperation (<code>--source hand</code>) with per-frame SQPnP palm depth (1.66 cm hold-out RMSE), task-priority pitch/roll orientation in the IK null space, and a rate-limited pinch gripper.</td></tr>
+  </table></div></section>
+  <section class="sec"><div class="sec-label"><b>04</b>What didn’t work</div><div class="sec-body"><ol style="margin:0;padding-left:22px;display:grid;gap:14px;max-width:68ch">
+    <li><b style="color:var(--bone);font-weight:500">Recorded actions silently diverging from executed motion.</b> On connect, LeRobot sets STS3215 <code>P_Coefficient=16</code> and clamps per-tick steps via <code>max_relative_target</code>, but <code>lerobot-record</code> saves the unclipped action target before that safety clamp runs. Under velocity IK, gravity-loaded pitch joints fell up to 34.4° behind and silently clamped on 16.9% of live ticks. Building a logged bus harness caught the mismatch; raising pitch-joint P gains to 32 (on a 5 V 4 A supply) and headroom to 20° cut clamping to 0.0% across 1,605 live frames and nearly halved tracking lag.</li>
+    <li><b style="color:var(--bone);font-weight:500">Per-joint velocity clipping bent task-space paths.</b> Clipping fast joints individually rotates the joint-velocity vector (direction cosine dropping to 0.86) and lets damped null-space posture motion leak into end-effector drift. Scaling task, null-space and acceleration limits by one shared scalar keeps Cartesian paths straight.</li>
+    <li><b style="color:var(--bone);font-weight:500">2D palm size broke as a monocular depth cue under tilt.</b> Apparent 2D palm length drifted by +45 cm at 30° pitch, and palm width blew up by +113 cm under roll. Solving <code>SQPnP</code> each frame between MediaPipe’s 5 metric palm world landmarks and calibrated Logi C270 intrinsics held depth error to 1.66 cm RMSE across 30–70 cm (−1.0 cm bias even at 75° roll). Freezing depth for 0.15 s across pinch edges stopped thumb-index motion from nudging the arm forward when grasping.</li>
+    <li><b style="color:var(--bone);font-weight:500">Startup jerk came from two separate mismatches.</b> Measuring the torque-off limp pose fixed the power-on joint-space snap, while gating handover within 3.5 cm of <code>FK(PARK)</code> fixed the task-space lunge.</li>
+  </ol></div></section>
+  <section class="sec"><div class="sec-label"><b>05</b>Tests</div><div class="sec-body"><table class="tbl">
+    <tr><td><code>test_fk</code>, <code>test_jacobian</code></td><td>PoE forward kinematics against <code>yourdfpy</code> (~10⁻¹⁶) and analytic Jacobian against finite differences (~10⁻⁵)</td></tr>
+    <tr><td><code>test_ik</code></td><td>Seeded deterministic oracle across 200 targets × 10 noise levels, singularity checks, bit-exact regression gate</td></tr>
+    <tr><td><code>test_bridge</code></td><td>Limp/park calibration and piecewise-linear workspace mapping without hardware</td></tr>
+    <tr><td><code>test_velocity</code>, <code>test_velocity_guards</code></td><td>Uniform velocity/accel scaling, <code>kp · dt_max &lt; 2</code> stability bound, camera stall handling, 20 vs. 30 Hz jerk benchmarks</td></tr>
+    <tr><td><code>test_orientation_velocity</code></td><td>Task-priority null-space pitch/roll IK, saturated-joint masking (0/60 posture deadlocks), gripper action packing</td></tr>
+    <tr><td><code>test_hand_mapper</code>, <code>test_hand_teleop</code></td><td>SQPnP depth, geodesic SO(3) One Euro SLERP filter, clutch/timeout state machine, and replay against 60 real probe captures</td></tr>
+  </table></div></section>
+  <section class="sec"><div class="sec-label"><b>06</b>Next</div><div class="sec-body"><table class="tbl todo">
+    <tr><td>[ ]</td><td>Record matched <code>lerobot-record</code> dataset benchmarks in 3D hand + velocity mode verifying 0% clamping on the record path</td></tr>
+    <tr><td>[ ]</td><td>Collect 50–100 two-camera demonstrations (<code>wrist</code> + <code>scene</code>) and train an ACT policy via <code>lerobot-train</code></td></tr>
+    <tr><td>[ ]</td><td>Upload updated demo footage showing clutched 3D hand tracking, null-space wrist orientation, and pinch grasping</td></tr>
+  </table></div></section>
+  <section class="sec"><div class="sec-label"><b>07</b>Stack</div><div class="sec-body"><div class="stack"><span>Python</span><span>LeRobot</span><span>MediaPipe</span><span>OpenCV (SQPnP)</span><span>NumPy</span><span>yourdfpy</span><span>Feetech STS3215</span></div>
+    <p class="label" style="margin-top:14px;line-height:1.7;text-transform:none;letter-spacing:0.02em"><code>urdf/parser.py</code> extracts screw axes from the SO-101 URDF; low-level matrix routines in <code>kinematics/core.py</code> are a trimmed subset of the Modern Robotics library (Weng, Hunt, Schultz, Todes). Hardware bus and dataset recording by LeRobot.</p></div></section>
   </div>
 </div>
 </main>
-<nav class="pager" aria-label="Sheets"><div class="wrap"><a href="../projects/beverage-chiller.html">← 02.9 Beverage chiller</a><span class="mid">Sheet 02.1 · Rev B</span><a href="../projects/precision-motor-assembly.html">02.2 Precision motor assembly →</a></div></nav><footer class="site-foot">
+<nav class="pager" aria-label="Sheets"><div class="wrap"><a href="../projects/beverage-chiller.html">← 02.9 Beverage chiller</a><span class="mid">Sheet 02.1 · Rev C</span><a href="../projects/precision-motor-assembly.html">02.2 Precision motor assembly →</a></div></nav><footer class="site-foot">
   <div class="wrap">
     <span class="email">jaime@lopez-ruiz.com</span>
     <a href="mailto:jaime@lopez-ruiz.com">Email</a>
@@ -73,7 +85,7 @@
     <a href="https://linkedin.com/in/jaimelopezruiz">LinkedIn</a>
     <a href="../Assets/cv-jaime-lopez-ruiz.pdf">CV</a>
     <a href="../privacy.html">Privacy</a>
-    <span class="push">© 2026 Jaime López Ruiz · EN / ES / FR</span>
+    <span class="push">© 2026 Jaime López Ruiz</span>
   </div>
 </footer>
 </body>
