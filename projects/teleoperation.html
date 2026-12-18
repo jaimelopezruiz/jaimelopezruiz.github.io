@@ -9,8 +9,8 @@
 <meta property="og:title" content="Markerless Teleoperation · Jaime López Ruiz">
 <meta property="og:description" content="30 Hz markerless teleoperation stack for a 3D-printed 5-DOF SO-101 arm from one calibrated webcam: PoE velocity-level DLS IK, SQPnP 3D hand tracking, pinch gripper and STS3215 servo tuning.">
 <link rel="stylesheet" href="../Assets/site/fonts.css">
-<link rel="stylesheet" href="../Assets/site/site.css">
-<script src="../Assets/site/fx.js" defer></script>
+<link rel="stylesheet" href="../Assets/site/site.css?v=20261218">
+<script src="../Assets/site/fx.js?v=20261218" defer></script>
 </head>
 <body class="k-code">
 <a class="skip" href="#main">Skip to content</a>
@@ -59,14 +59,14 @@
     <li><b style="color:var(--bone);font-weight:500">2D palm size broke as a monocular depth cue under tilt.</b> Apparent 2D palm length drifted by +45 cm at 30° pitch, and palm width blew up by +113 cm under roll. Solving <code>SQPnP</code> each frame between MediaPipe’s 5 metric palm world landmarks and calibrated Logi C270 intrinsics held depth error to 1.66 cm RMSE across 30–70 cm (−1.0 cm bias even at 75° roll). Freezing depth for 0.15 s across pinch edges stopped thumb-index motion from nudging the arm forward when grasping.</li>
     <li><b style="color:var(--bone);font-weight:500">Startup jerk came from two separate mismatches.</b> Measuring the torque-off limp pose fixed the power-on joint-space snap, while gating handover within 3.5 cm of <code>FK(PARK)</code> fixed the task-space lunge.</li>
   </ol></div></section>
-  <section class="sec"><div class="sec-label"><b>05</b>Tests</div><div class="sec-body"><table class="tbl">
+  <section class="sec"><div class="sec-label"><b>05</b>Tests</div><div class="sec-body"><div class="tbl-wrap"><table class="tbl" style="min-width:620px">
     <tr><td><code>test_fk</code>, <code>test_jacobian</code></td><td>PoE forward kinematics against <code>yourdfpy</code> (~10⁻¹⁶) and analytic Jacobian against finite differences (~10⁻⁵)</td></tr>
     <tr><td><code>test_ik</code></td><td>Seeded deterministic oracle across 200 targets × 10 noise levels, singularity checks, bit-exact regression gate</td></tr>
     <tr><td><code>test_bridge</code></td><td>Limp/park calibration and piecewise-linear workspace mapping without hardware</td></tr>
     <tr><td><code>test_velocity</code>, <code>test_velocity_guards</code></td><td>Uniform velocity/accel scaling, <code>kp · dt_max &lt; 2</code> stability bound, camera stall handling, 20 vs. 30 Hz jerk benchmarks</td></tr>
     <tr><td><code>test_orientation_velocity</code></td><td>Task-priority null-space pitch/roll IK, saturated-joint masking (0/60 posture deadlocks), gripper action packing</td></tr>
     <tr><td><code>test_hand_mapper</code>, <code>test_hand_teleop</code></td><td>SQPnP depth, geodesic SO(3) One Euro SLERP filter, clutch/timeout state machine, and replay against 60 real probe captures</td></tr>
-  </table></div></section>
+  </table></div></div></section>
   <section class="sec"><div class="sec-label"><b>06</b>Next</div><div class="sec-body"><table class="tbl todo">
     <tr><td>[ ]</td><td>Record matched <code>lerobot-record</code> dataset benchmarks in 3D hand + velocity mode verifying 0% clamping on the record path</td></tr>
     <tr><td>[ ]</td><td>Collect 50–100 two-camera demonstrations (<code>wrist</code> + <code>scene</code>) and train an ACT policy via <code>lerobot-train</code></td></tr>

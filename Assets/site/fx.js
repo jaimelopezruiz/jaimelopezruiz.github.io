@@ -235,7 +235,7 @@
     var shift = parseFloat(box.getAttribute('data-shift') || '0');
     var px = parseFloat(box.getAttribute('data-pixel') || '2');
     var u = {}, arm = null;
-    var shaderUrl = base + 'Assets/site/shaders/' + kind + '.glsl';
+    var shaderUrl = base + 'Assets/site/shaders/' + kind + '.glsl?v=20261218';
     var need = [getText(shaderUrl)];
     if (kind === 'arm') need.push(getJSON(base + 'Assets/site/data/arm-paths.json'));
     Promise.all(need).then(function (res) {
